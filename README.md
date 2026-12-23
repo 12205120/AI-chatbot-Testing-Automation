@@ -1,73 +1,68 @@
-# AI-chatbot-Testing-Automation
-import json
-import pandas as pd
-import re
-import random
-from datetime import datetime
+# AI Chatbot Testing Automation
 
-print(" All libraries imported successfully")
+<p>
+  <img src="https://img.shields.io/badge/Python-0B1221?style=flat-square&logo=python&logoColor=22D3EE" alt="Python" />
+  <img src="https://img.shields.io/badge/Pandas-0B1221?style=flat-square&logo=pandas&logoColor=38BDF8" alt="Pandas" />
+  <img src="https://img.shields.io/badge/Jupyter-0B1221?style=flat-square&logo=jupyter&logoColor=F97316" alt="Jupyter Notebook" />
+  <img src="https://img.shields.io/badge/QA%20Automation-0B1221?style=flat-square&logo=pytest&logoColor=8B5CF6" alt="QA Automation" />
+</p>
 
-def chatbot_api(user_message):
-    responses = {
-        "hi": "Hello! How can I help you today?",
-        "what is your name": "I'm ConversAI, your smart assistant.",
-        "bye": "Goodbye! Have a great day!",
-        "thanks": "You're welcome! 😊",
-        "help": "Sure, I can help you with product info, pricing, or registration."
-    }
-    default_response = "I'm sorry, I didn’t understand that. Can you rephrase?"
-    return responses.get(user_message.lower().strip(), default_response)
+## Project Overview
 
-test_cases = [
-    {"id": 1, "input": "hi", "expected": ["hello", "help"]},
-    {"id": 2, "input": "what is your name", "expected": ["conversai", "assistant"]},
-    {"id": 3, "input": "bye", "expected": ["goodbye", "great"]},
-    {"id": 4, "input": "help", "expected": ["help", "product", "pricing"]},
-    {"id": 5, "input": "thanks", "expected": ["welcome", "😊"]},
-    {"id": 6, "input": "xyz", "expected": ["sorry", "understand"]}
-]
+A lightweight **Jupyter Notebook QA automation prototype** (`QA_tools.ipynb`) that executes scripted keyword-assertion test cases against a simulated chatbot endpoint (`chatbot_api`), records pass/fail results with timestamps in a Pandas DataFrame, and exports structured CSV test and bug reports.
 
-results = []
+## Problem Statement
 
-for case in test_cases:
-    user_input = case["input"]
-    expected_keywords = case["expected"]
-    response = chatbot_api(user_input)
-    response_lower = response.lower()
-    passed = any(keyword in response_lower for keyword in expected_keywords)
+Validating conversational dialogue flows manually is repetitive and error-prone. This prototype demonstrates an automated regression check structure that verifies expected intent keywords across core user prompts and fallback handling.
 
-    results.append({
-        "Test_ID": case["id"],
-        "Input": user_input,
-        "Response": response,
-        "Expected_Keywords": expected_keywords,
-        "Status": "PASS" if passed else "FAIL",
-        "Timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    })
+## Key Features
 
-df_results = pd.DataFrame(results)
-print(" Test Results:")
-display(df_results)
+- **Simulated Chatbot Handler**: `chatbot_api(user_message)` returns predefined responses for common intents (`hi`, `what is your name`, `bye`, `thanks`, `help`) and a fallback response for unrecognized inputs.
+- **Structured Test Runner**: Executes 6 automated test cases checking case-insensitive expected-keyword matching.
+- **Reporting Exports**: Builds a timestamped results DataFrame and saves `chatbot_test_report.csv` (and `bug_log.csv` when failures occur).
 
-total = len(df_results)
-passed = len(df_results[df_results["Status"] == "PASS"])
-failed = total - passed
+## Tech Stack
 
-print(f"\n✅ Test Summary: {passed}/{total} Passed, {failed} Failed")
+- Python (`json`, `re`, `random`, `datetime`)
+- Pandas
+- Jupyter Notebook
 
-if failed > 0:
-    print("\n❌ Failed Test Cases:")
-    display(df_results[df_results["Status"] == "FAIL"])
+## Project Structure
 
-df_results.to_csv("chatbot_test_report.csv", index=False)
+```text
+AI-chatbot-Testing-Automation/
+├── QA_tools.ipynb    # Automated chatbot QA test script & saved run output
+└── README.md
+```
 
-bug_log = df_results[df_results["Status"] == "FAIL"][["Test_ID", "Input", "Response"]]
-if not bug_log.empty:
-    bug_log["Bug_Description"] = "Response missing expected keywords."
-    bug_log.to_csv("bug_log.csv", index=False)
-    print("\n Bug log created: bug_log.csv")
-else:
-    print("\n No bugs found in this test run!")
+## Recorded Test Run Output (`QA_tools.ipynb`)
 
-print("\n Files saved: chatbot_test_report.csv, bug_log.csv (if any failures)")
+| Test ID | Input | Status |
+| :---: | :--- | :---: |
+| 1 | `hi` | PASS |
+| 2 | `what is your name` | PASS |
+| 3 | `bye` | PASS |
+| 4 | `help` | PASS |
+| 5 | `thanks` | PASS |
+| 6 | `xyz` *(fallback check)* | PASS |
 
+**Summary from saved notebook output:** `6/6 Passed, 0 Failed`
+
+## Installation & Execution
+
+```bash
+git clone https://github.com/12205120/AI-chatbot-Testing-Automation.git
+cd AI-chatbot-Testing-Automation
+pip install pandas jupyter
+jupyter notebook QA_tools.ipynb
+```
+
+## Limitations & Future Improvements
+
+- **Mock Endpoint Only**: Tests run against a local dictionary-based mock function (`chatbot_api`), not a live HTTP or LLM API.
+- **Keyword Matching**: Substring keyword checks are basic; future iterations should support semantic similarity, multi-turn conversation state, latency assertions, and toxicity/safety checks.
+- **Test Framework**: Migrate the runner into `pytest` with parametrised YAML/JSON test suites and GitHub Actions CI.
+
+## Author
+
+**Shaik Rameez** — [GitHub @12205120](https://github.com/12205120)
